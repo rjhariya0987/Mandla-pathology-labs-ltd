@@ -44,6 +44,10 @@ header p { font-size:16px; }
 /* Form */
 form input, form select { width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #ccc; outline:none; transition:0.3s; font-size:16px; }
 form input:focus, form select:focus { border-color:#007bff; box-shadow:0 0 8px rgba(0,123,255,0.3); }
+form label { display:block; margin-bottom:8px; font-weight:500; }
+form .radio-group { display:flex; gap:20px; margin-bottom:15px; }
+
+/* Button */
 button { padding:12px 25px; border:none; border-radius:8px; background:#007bff; color:white; cursor:pointer; font-weight:bold; transition:0.3s; font-size:16px; }
 button:hover { background:#0056b3; }
 
@@ -71,7 +75,7 @@ button:hover { background:#0056b3; }
 #downloadPdfBtn:hover { background:#1e7e34; }
 
 /* Responsive */
-@media(max-width:600px){ .test-grid { grid-template-columns: 1fr; } .analytics{flex-direction:column;} }
+@media(max-width:600px){ .test-grid { grid-template-columns: 1fr; } .analytics{flex-direction:column;} .radio-group{flex-direction:column;} }
 </style>
 </head>
 <body>
@@ -110,6 +114,10 @@ button:hover { background:#0056b3; }
             <form id="bookingForm">
                 <input type="text" id="name" placeholder="Patient Name" required>
                 <input type="text" id="mobile" placeholder="Mobile / WhatsApp" value="9754386505" required>
+                <div class="radio-group">
+                    <label><input type="radio" name="collectionType" value="Lab Visit" checked> Lab Visit</label>
+                    <label><input type="radio" name="collectionType" value="Home Collection"> Home Collection</label>
+                </div>
                 <input type="date" id="date" required>
                 <button type="submit">Book Now</button>
             </form>
@@ -142,6 +150,7 @@ button:hover { background:#0056b3; }
                     <th>Patient Name</th>
                     <th>Mobile</th>
                     <th>Test</th>
+                    <th>Collection</th>
                     <th>Date</th>
                 </tr>
             </table>
@@ -192,10 +201,12 @@ const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
 bookingForm.addEventListener('submit', function(e){
     e.preventDefault();
+    const collectionType = document.querySelector('input[name="collectionType"]:checked').value;
     const booking = {
         name: document.getElementById('name').value,
         mobile: document.getElementById('mobile').value,
         test: currentTest,
+        collection: collectionType,
         date: document.getElementById('date').value
     };
     bookings.push(booking);
@@ -219,7 +230,8 @@ downloadPdfBtn.onclick = () => {
     doc.text(`Patient Name: ${lastBooking.name}`,20,45);
     doc.text(`Mobile: ${lastBooking.mobile}`,20,55);
     doc.text(`Test: ${lastBooking.test}`,20,65);
-    doc.text(`Date: ${lastBooking.date}`,20,75);
+    doc.text(`Collection Type: ${lastBooking.collection}`,20,75);
+    doc.text(`Date: ${lastBooking.date}`,20,85);
     doc.save(`${lastBooking.name}_Report.pdf`);
 }
 
@@ -249,6 +261,7 @@ function displayBookings(){
         <th>Patient Name</th>
         <th>Mobile</th>
         <th>Test</th>
+        <th>Collection</th>
         <th>Date</th>
     </tr>`;
     bookings.forEach(b=>{
@@ -256,7 +269,8 @@ function displayBookings(){
         row.insertCell(0).innerText=b.name;
         row.insertCell(1).innerText=b.mobile;
         row.insertCell(2).innerText=b.test;
-        row.insertCell(3).innerText=b.date;
+        row.insertCell(3).innerText=b.collection;
+        row.insertCell(4).innerText=b.date;
     });
     updateAdminAnalytics();
 }
