@@ -1,458 +1,266 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESIS Mandla Path Lab Center - Lab Test Booking</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Mandla Path Lab Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Poppins', sans-serif;
-}
-body {
-  background: #f4f6f9;
-  color: #333;
-  overflow-x: hidden;
-}
-header {
-  background: linear-gradient(120deg, #004080, #0056b3);
-  color: white;
-  padding: 40px 0;
-  text-align: center;
-  box-shadow: 0 3px 20px rgba(0, 0, 0, 0.25);
-}
-header h1 {
-  font-size: 34px;
-  font-weight: 700;
-  text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
-}
-header p {
-  font-size: 15px;
-  opacity: 0.9;
-}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Roboto',sans-serif;}
+body{background:#f0f2f8;color:#333;overflow-x:hidden;}
+header{background:linear-gradient(120deg,#6a11cb,#2575fc);color:white;padding:40px 0;text-align:center;box-shadow:0 2px 20px rgba(0,0,0,0.2);}
+header h1{font-size:38px;text-shadow:1px 1px 6px rgba(0,0,0,0.4);}
+header p{font-size:16px;}
 
 /* Container */
-.container {
-  max-width: 1150px;
-  margin: 28px auto;
-  padding: 0 15px;
-}
+.container{max-width:1100px;margin:30px auto;padding:0 15px;}
 
 /* Tabs */
-.tabs {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 34px;
-  gap: 8px;
-}
-.tab {
-  padding: 13px 30px;
-  cursor: pointer;
-  border-radius: 12px 12px 0 0;
-  background: #d4d4d4;
-  font-weight: 600;
-  transition: 0.3s;
-  border: 1px solid #bbb;
-}
-.tab.active {
-  background: #0056b3;
-  color: white;
-  box-shadow: 0 4px 15px rgba(0, 86, 179, 0.4);
-}
+.tabs{display:flex;justify-content:center;margin-bottom:30px;}
+.tab{padding:15px 30px;cursor:pointer;border-radius:25px 25px 0 0;background:#e0e0e0;margin:0 5px;transition:0.3s;font-weight:500;}
+.tab.active{background:#2575fc;color:white;font-weight:bold;}
 
 /* Cards */
-.card {
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 30px;
-  margin-bottom: 30px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
-  transition: transform 0.4s ease;
-}
-.card:hover {
-  transform: translateY(-5px);
-}
+.card{background:white;border-radius:15px;padding:30px;margin-bottom:30px;box-shadow:0 8px 25px rgba(0,0,0,0.15);transition:0.4s;}
+.card:hover{transform: translateY(-5px);}
 
 /* Test Cards Grid */
-.test-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 24px;
-}
-.test-card {
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 14px;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
-  transition: 0.4s;
-  text-align: center;
-  cursor: pointer;
-  border: 1px solid #e0e0e0;
-}
-.test-card:hover {
-  box-shadow: 0 10px 28px rgba(0, 64, 128, 0.18);
-  border-color: #004080;
-}
-.test-card img {
-  width: 56px;
-  margin-bottom: 14px;
-  transition: transform 0.3s ease;
-}
-.test-card:hover img {
-  transform: scale(1.15) rotate(-8deg);
-}
-.test-card h3 {
-  margin-bottom: 6px;
-  color: #004080;
-  font-weight: 600;
-  font-size: 15px;
-}
-.test-card p {
-  font-weight: 600;
-  color: #2c3e50;
-  font-size: 14px;
-}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:25px;}
+.test-card{background:#fff;padding:20px;border-radius:15px;box-shadow:0 6px 20px rgba(0,0,0,0.08);transition:0.4s;text-align:center;cursor:pointer;position:relative;overflow:hidden;}
+.test-card img{width:60px;margin-bottom:15px;transition:0.3s;}
+.test-card:hover img{transform: scale(1.2) rotate(-10deg);}
+.test-card h3{margin-bottom:10px;color:#6a11cb;font-weight:600;}
+.test-card p{font-weight:bold;color:#555;}
 
 /* Modal */
-.modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.72);
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  animation: fadeIn 0.5s ease;
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.modal-content {
-  background: #ffffff;
-  padding: 30px;
-  border-radius: 16px;
-  max-width: 580px;
-  width: 94%;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3);
-  animation: slideIn 0.4s ease;
-}
-@keyframes slideIn {
-  from { transform: translateY(-30px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.modal-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  font-size: 22px;
-  cursor: pointer;
-  color: #555;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #f4f4f4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ddd;
-  transition: 0.3s;
-}
-.modal-close:hover {
-  background: #e0e0e0;
-}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background: rgba(0,0,0,0.7);justify-content:center;align-items:center;z-index:1000;animation:fadeIn 0.5s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-content{background:#fff;padding:30px;border-radius:15px;max-width:550px;width:95%;position:relative;box-shadow:0 15px 40px rgba(0,0,0,0.3);}
+.modal-close{position:absolute;top:15px;right:15px;font-size:22px;cursor:pointer;color:#555;}
 
 /* Form */
-form input,
-form select,
-form textarea {
-  width: 100%;
-  padding: 14px;
-  margin-bottom: 16px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
-  outline: none;
-  transition: 0.3s;
-  background: #f9f9f9;
-  font-size: 15px;
-}
-form input:focus,
-form select:focus,
-form textarea:focus {
-  border-color: #004080;
-  box-shadow: 0 0 10px rgba(0, 64, 128, 0.25);
-}
-form label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  color: #2c3e50;
-  font-size: 15px;
-}
-form .radio-group {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-.radio-group label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-  font-size: 15px;
-  cursor: pointer;
-}
-.radio-group input[type="radio"] {
-  accent-color: #004080;
-}
+form input,form select,form textarea{width:100%;padding:14px;margin-bottom:15px;border-radius:10px;border:1px solid #ccc;outline:none;transition:0.3s;font-size:16px;}
+form input:focus,form select:focus,form textarea:focus{border-color:#6a11cb;box-shadow:0 0 10px rgba(106,17,203,0.3);}
+form label{display:block;margin-bottom:8px;font-weight:500;}
+form .radio-group{display:flex;gap:20px;margin-bottom:15px;}
 
 /* Buttons */
-button {
-  padding: 13px 28px;
-  border: none;
-  border-radius: 10px;
-  background: #004080;
-  color: white;
-  cursor: pointer;
-  font-weight: 600;
-  transition: 0.3s;
-  font-size: 15px;
-}
-button:hover {
-  background: #0056b3;
-  transform: scale(1.04);
-}
+button{padding:14px 28px;border:none;border-radius:10px;background:#6a11cb;color:white;cursor:pointer;font-weight:bold;transition:0.3s;font-size:16px;}
+button:hover{background:#2575fc;transform:scale(1.05);}
 
-/* Success Message */
-.success {
-  background: #d4edda;
-  color: #155724;
-  padding: 12px;
-  margin-bottom: 15px;
-  border-radius: 8px;
-  text-align: center;
-  display: none;
-  font-weight: 600;
-  border: 1px solid #c3e6cb;
-  animation: blink 0.8s ease-in-out;
-}
-@keyframes blink {
-  from { opacity: 0.7; }
-  to { opacity: 1; }
-}
+/* Booking Success */
+.success{background:#d4edda;color:#155724;padding:12px;margin-bottom:15px;border-radius:8px;text-align:center;display:none;font-weight:bold;}
 
 /* Admin */
-#adminSide input,
-#adminSide textarea {
-  margin-bottom: 15px;
-}
-#adminSide .hidden {
-  display: none;
-}
-#bookingTable {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 14px;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.07);
-  border-radius: 14px;
-  overflow: hidden;
-}
-#bookingTable th,
-#bookingTable td {
-  border: 1px solid #dee2e6;
-  padding: 10px;
-  text-align: center;
-  font-size: 14px;
-}
-#bookingTable th {
-  background: #004080;
-  color: white;
-  font-weight: 600;
-}
-#bookingTable tr:nth-child(even) {
-  background: #f8fafc;
-}
-#bookingTable tr:hover {
-  background: #e3f2fd;
-}
-#logoutBtn {
-  margin-top: 15px;
-  background: #c82333;
-}
-#logoutBtn:hover {
-  background: #bb2124;
-}
+#adminSide input,#adminSide textarea{margin-bottom:15px;}
+#adminSide .hidden{display:none;}
+#bookingTable{width:100%;border-collapse:collapse;margin-top:15px;}
+#bookingTable th,#bookingTable td{border:1px solid #ddd;padding:10px;text-align:center;}
+#bookingTable th{background:#6a11cb;color:white;}
+#logoutBtn{margin-top:15px;background:#dc3545;}
+#logoutBtn:hover{background:#b02a37;}
 
 /* Analytics Cards */
-.analytics {
-  display: flex;
-  gap: 18px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-.analytics .card {
-  flex: 1;
-  min-width: 140px;
-  text-align: center;
-  background: #004080;
-  color: white;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-  padding: 18px;
-  border-radius: 12px;
-  transition: 0.3s;
-}
-.analytics .card:hover {
-  transform: translateY(-5px);
-  background: #0056b3;
-}
-.analytics .card h3 {
-  font-size: 26px;
-  margin-bottom: 5px;
-  font-weight: 700;
-}
-.analytics .card p {
-  font-size: 13px;
-  opacity: 0.92;
-}
+.analytics{display:flex;gap:20px;margin-bottom:20px;flex-wrap:wrap;}
+.analytics .card{flex:1;min-width:150px;text-align:center;background:#6a11cb;color:white;box-shadow:0 6px 20px rgba(0,0,0,0.2);padding:20px;border-radius:12px;transition:0.3s;}
+.analytics .card:hover{transform: translateY(-5px); background:#2575fc;}
+.analytics .card h3{font-size:28px;margin-bottom:5px;}
+.analytics .card p{font-size:14px;}
 
-/* PDF & UPI button */
-#downloadPdfBtn {
-  background: #28a745;
-  margin-top: 10px;
-  padding: 12px 26px;
-}
-#downloadPdfBtn:hover {
-  background: #218838;
-  transform: scale(1.05);
-}
-
-/* Online payment UPI info */
-#onlinePaymentInfo {
-  display: none;
-  padding: 13px 15px;
-  margin-top: 8px;
-  border: 1px dashed #0077b6;
-  border-radius: 10px;
-  background: #e3f2fd;
-  font-size: 14px;
-  color: #0d47a1;
-  animation: fadeSlide 0.5s ease;
-}
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateX(-8px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-#onlinePaymentInfo strong {
-  color: #0b3d91;
-  font-weight: 600;
-}
+/* PDF button */
+#downloadPdfBtn{background:#28a745;margin-top:10px;}
+#downloadPdfBtn:hover{background:#1e7e34;transform:scale(1.05);}
 
 /* Responsive */
-@media (max-width: 600px) {
-  header h1 { font-size: 30px; }
-  .test-grid {
-    grid-template-columns: 1fr;
-  }
-  .analytics {
-    flex-direction: column;
-  }
-  .radio-group {
-    flex-direction: column;
-  }
-  .modal-content {
-    padding: 24px;
-  }
-}
+@media(max-width:600px){.test-grid{grid-template-columns:1fr;}.analytics{flex-direction:column;}.radio-group{flex-direction:column;}}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>ESIS Mandla Path Lab Center</h1>
-  <p>प्राइवेट लैब बुकिंग सेवा | Mobile/WhatsApp: 9754386505 | District: Mandla</p>
+<h1>Mandla Path Lab Center</h1>
+<p>Mobile/WhatsApp: 9754386505 | Email: rjhariya42@gmail.com | District: Mandla</p>
 </header>
 
 <div class="container">
-  <!-- Tabs -->
-  <div class="tabs">
-    <div class="tab active" id="patientTab">Patient Booking</div>
-    <div class="tab" id="adminTab">Admin Login</div>
-  </div>
+<div class="tabs">
+<div class="tab active" id="patientTab">Patient Booking</div>
+<div class="tab" id="adminTab">Admin Login</div>
+</div>
 
-  <!-- Patient Side -->
-  <div id="patientSide">
-    <div class="card">
-      <h2>उपलब्ध परीक्षण (Available Tests)</h2>
-      <div class="test-grid">
-        <div class="test-card" onclick="openBookingModal('CBC')">
-          <img src="https://img.icons8.com/color/96/blood-test.png" alt="CBC">
-          <h3>CBC</h3>
-          <p>₹300</p>
-        </div>
-        <div class="test-card" onclick="openBookingModal('Blood Sugar')">
-          <img src="https://img.icons8.com/color/96/blood.png" alt="Blood Sugar">
-          <h3>Blood Sugar</h3>
-          <p>₹150</p>
-        </div>
-        <div class="test-card" onclick="openBookingModal('KFT')">
-          <img src="https://img.icons8.com/color/96/test-tube.png" alt="KFT">
-          <h3>KFT</h3>
-          <p>₹400</p>
-        </div>
-        <div class="test-card" onclick="openBookingModal('LFT')">
-          <img src="https://img.icons8.com/color/96/liver.png" alt="LFT">
-          <h3>LFT</h3>
-          <p>₹400</p>
-        </div>
-        <div class="test-card" onclick="openBookingModal('Thyroid')">
-          <img src="https://img.icons8.com/color/96/thyroid.png" alt="Thyroid">
-          <h3>Thyroid Profile</h3>
-          <p>₹350</p>
-        </div>
-      </div>
-    </div>
-  </div>
+<!-- Patient Side -->
+<div id="patientSide">
+<div class="card">
+<h2>Available Tests</h2>
+<div class="test-grid">
+<div class="test-card" onclick="openBookingModal('CBC')"><img src="https://img.icons8.com/color/96/blood-test.png" alt="CBC"><h3>CBC</h3><p>₹300</p></div>
+<div class="test-card" onclick="openBookingModal('Blood Sugar')"><img src="https://img.icons8.com/color/96/blood.png" alt="Blood Sugar"><h3>Blood Sugar</h3><p>₹150</p></div>
+<div class="test-card" onclick="openBookingModal('KFT')"><img src="https://img.icons8.com/color/96/test-tube.png" alt="KFT"><h3>KFT</h3><p>₹400</p></div>
+<div class="test-card" onclick="openBookingModal('LFT')"><img src="https://img.icons8.com/color/96/liver.png" alt="LFT"><h3>LFT</h3><p>₹400</p></div>
+<div class="test-card" onclick="openBookingModal('Thyroid')"><img src="https://img.icons8.com/color/96/thyroid.png" alt="Thyroid"><h3>Thyroid Profile</h3><p>₹350</p></div>
+</div>
+</div>
+</div>
 
-  <!-- Booking Modal -->
-  <div class="modal" id="bookingModal">
-    <div class="modal-content">
-      <span class="modal-close" onclick="closeBookingModal()">&times;</span>
-      <h2>Test Booking: <span id="selectedTest"></span></h2>
-      <div class="success" id="bookingSuccess">बुकिंग सफलतापूर्वक दर्ज की गई।</div>
-      <form id="bookingForm">
-        <input type="text" id="name" placeholder="Patient Name" required>
-        <input type="text" id="mobile" placeholder="Mobile / WhatsApp" value="9754386505" required>
+<!-- Booking Modal -->
+<div class="modal" id="bookingModal">
+<div class="modal-content">
+<span class="modal-close" onclick="closeBookingModal()">&times;</span>
+<h2>Book Test: <span id="selectedTest"></span></h2>
+<div class="success" id="bookingSuccess">Booking Confirmed!</div>
+<form id="bookingForm">
+<input type="text" id="name" placeholder="Patient Name" required>
+<input type="text" id="mobile" placeholder="Mobile / WhatsApp" value="9754386505" required>
+<div class="radio-group">
+<label><input type="radio" name="collectionType" value="Lab Visit" checked onclick="toggleAddress(false)"> Lab Visit</label>
+<label><input type="radio" name="collectionType" value="Home Collection" onclick="toggleAddress(true)"> Home Collection</label>
+</div>
+<input type="text" id="address" placeholder="Enter Collection Address" style="display:none;">
+<div class="radio-group">
+<label><input type="radio" name="paymentType" value="Cash on Delivery" checked> Cash on Delivery</label>
+<label><input type="radio" name="paymentType" value="Online Payment"> Online Payment</label>
+</div>
+<input type="date" id="date" required>
+<button type="submit">Book Now</button>
+</form>
+<button id="downloadPdfBtn" style="display:none;">Download Report PDF</button>
+</div>
+</div>
 
-        <div class="radio-group">
-          <label><input type="radio" name="collectionType" value="Lab Visit" checked onclick="toggleAddress(false)"> Lab Visit</label>
-          <label><input type="radio" name="collectionType" value="Home Collection" onclick="toggleAddress(true)"> Home Collection</label>
-        </div>
-        <input type="text" id="address" placeholder="Enter Collection Address" style="display:none;">
+<!-- Admin Side -->
+<div id="adminSide" class="hidden">
+<div class="card" id="adminLoginDiv">
+<h2>Admin Login</h2>
+<input type="text" id="adminId" placeholder="Admin ID" required>
+<input type="password" id="adminPass" placeholder="Password" required>
+<button id="adminLoginBtn">Login</button>
+<div class="success" id="adminLoginError" style="background:#f8d7da;color:#721c24;">Invalid ID or Password</div>
+</div>
 
-        <div class="radio-group">
-          <label><input type="radio" name="paymentType" value="Cash on Delivery" checked onclick="toggleUPIInfo(false)"> Cash on Delivery</label>
-          <label><input type="radio" name="paymentType" value="Online Payment" onclick="toggleUPIInfo(true)"> Online Payment</label>
-        </div>
+<div class="card hidden" id="adminDashboard">
+<h2>Booking Dashboard</h2>
+<div class="analytics">
+<div class="card">Total Bookings <h3 id="totalBookings">0</h3></div>
+<div class="card">CBC <h3 id="cbcCount">0</h3></div>
+<div class="card">Blood Sugar <h3 id="bsCount">0</h3></div>
+<div class="card">KFT <h3 id="kftCount">0</h3></div>
+<div class="card">LFT <h3 id="lftCount">0</h3></div>
+<div class="card">Thyroid <h3 id="thyroidCount">0</h3></div>
+</div>
+<table id="bookingTable">
+<tr>
+<th>Patient Name</th>
+<th>Mobile</th>
+<th>Test</th>
+<th>Collection</th>
+<th>Address</th>
+<th>Payment</th>
+<th>Date</th>
+</tr>
+</table>
+<button id="logoutBtn">Logout</button>
+</div>
+</div>
+</div>
 
-        <div id="onlinePaymentInfo">
-          Please send payment via UPI/Google Pay/PhonePe to <strong>9754386505</strong> and share payment screenshot on WhatsApp.
-        </div>
+<script>
+const patientTab=document.getElementById('patientTab');
+const adminTab=document.getElementById('adminTab');
+const patientSide=document.getElementById('patientSide');
+const adminSide=document.getElementById('adminSide');
+patientTab.onclick=()=>{patientTab.classList.add('active'); adminTab.classList.remove('active'); patientSide.classList.remove('hidden'); adminSide.classList.add('hidden');}
+adminTab.onclick=()=>{adminTab.classList.add('active'); patientTab.classList.remove('active'); adminSide.classList.remove('hidden'); patientSide.classList.add('hidden');}
 
-        <input type="date" id="date" required>
-        <button type="submit">Book Now</button>
-      </form>
-      <button id="downloadPdfBtn" style="display:none;">Download PDF</button>
-    </div>
-  </div>
+const bookingModal=document.getElementById('bookingModal');
+const selectedTestSpan=document.getElementById('selectedTest');
+let currentTest="";
+function openBookingModal(testName){currentTest=testName; selectedTestSpan.innerText=testName; bookingModal.style.display='flex';}
+function closeBookingModal(){bookingModal.style.display='none';}
+function toggleAddress(show){document.getElementById('address').style.display=show?'block':'none';}
 
-  <!-- Admin Side -->
-  <div id="adminSide" class="hidden">
-    <div class="card"
+let bookings=JSON.parse(localStorage.getItem('bookings'))||[];
+const bookingForm=document.getElementById('bookingForm');
+const bookingSuccess=document.getElementById('bookingSuccess');
+const downloadPdfBtn=document.getElementById('downloadPdfBtn');
+
+bookingForm.addEventListener('submit',function(e){
+e.preventDefault();
+const collectionType=document.querySelector('input[name="collectionType"]:checked').value;
+const paymentType=document.querySelector('input[name="paymentType"]:checked').value;
+const booking={
+name:document.getElementById('name').value,
+mobile:document.getElementById('mobile').value,
+test:currentTest,
+collection:collectionType,
+address:collectionType==='Home Collection'?document.getElementById('address').value:'N/A',
+payment:paymentType,
+date:document.getElementById('date').value
+};
+bookings.push(booking);
+localStorage.setItem('bookings',JSON.stringify(bookings));
+bookingSuccess.style.display='block';
+downloadPdfBtn.style.display='block';
+bookingForm.reset();
+updateAdminAnalytics();
+setTimeout(()=>bookingSuccess.style.display='none',3000);
+});
+
+downloadPdfBtn.onclick=()=>{
+const {jsPDF}=window.jspdf;
+const doc=new jsPDF();
+const lastBooking=bookings[bookings.length-1];
+doc.setFontSize(18);doc.text("Mandla Path Lab Center",20,20);
+doc.setFontSize(14);doc.text("Booking Report",20,30);
+doc.text(`Patient Name: ${lastBooking.name}`,20,45);
+doc.text(`Mobile: ${lastBooking.mobile}`,20,55);
+doc.text(`Test: ${lastBooking.test}`,20,65);
+doc.text(`Collection Type: ${lastBooking.collection}`,20,75);
+if(lastBooking.collection==='Home Collection'){doc.text(`Address: ${lastBooking.address}`,20,85);}
+doc.text(`Payment Method: ${lastBooking.payment}`,20,lastBooking.collection==='Home Collection'?95:85);
+doc.text(`Date: ${lastBooking.date}`,20,lastBooking.collection==='Home Collection'?105:95);
+doc.save(`${lastBooking.name}_Report.pdf`);
+}
+
+// Admin login
+const adminLoginBtn=document.getElementById('adminLoginBtn');
+const adminLoginError=document.getElementById('adminLoginError');
+const adminLoginDiv=document.getElementById('adminLoginDiv');
+const adminDashboard=document.getElementById('adminDashboard');
+const bookingTable=document.getElementById('bookingTable');
+const logoutBtn=document.getElementById('logoutBtn');
+
+adminLoginBtn.onclick=()=>{
+const id=document.getElementById('adminId').value;
+const pass=document.getElementById('adminPass').value;
+if(id==='admin' && pass==='12345'){adminLoginDiv.classList.add('hidden');adminDashboard.classList.remove('hidden');displayBookings();}
+else{adminLoginError.style.display='block';setTimeout(()=>adminLoginError.style.display='none',3000);}
+}
+
+function displayBookings(){
+bookingTable.innerHTML=`<tr><th>Patient Name</th><th>Mobile</th><th>Test</th><th>Collection</th><th>Address</th><th>Payment</th><th>Date</th></tr>`;
+bookings.forEach(b=>{
+const row=bookingTable.insertRow();
+row.insertCell(0).innerText=b.name;
+row.insertCell(1).innerText=b.mobile;
+row.insertCell(2).innerText=b.test;
+row.insertCell(3).innerText=b.collection;
+row.insertCell(4).innerText=b.address;
+row.insertCell(5).innerText=b.payment;
+row.insertCell(6).innerText=b.date;
+});
+updateAdminAnalytics();
+}
+logoutBtn.onclick=()=>{adminDashboard.classList.add('hidden');adminLoginDiv.classList.remove('hidden');}
+
+function updateAdminAnalytics(){
+document.getElementById('totalBookings').innerText=bookings.length;
+document.getElementById('cbcCount').innerText=bookings.filter(b=>b.test==='CBC').length;
+document.getElementById('bsCount').innerText=bookings.filter(b=>b.test==='Blood Sugar').length;
+document.getElementById('kftCount').innerText=bookings.filter(b=>b.test==='KFT').length;
+document.getElementById('lftCount').innerText=bookings.filter(b=>b.test==='LFT').length;
+document.getElementById('thyroidCount').innerText=bookings.filter(b=>b.test==='Thyroid').length;
+}
+</script>
+</body>
+</html>
