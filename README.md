@@ -4,43 +4,51 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mandla Path Lab Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* Reset & Body */
-* { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
-body { background:#f0f2f5; color:#333; }
+* { margin:0; padding:0; box-sizing:border-box; font-family: 'Roboto', sans-serif; }
+body { background:#f0f2f5; color:#333; overflow-x:hidden; }
 
 /* Header */
-header { background:#007bff; color:white; padding:25px 0; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.1);}
-header h1 { margin-bottom:5px; }
-header p { font-size:14px; }
+header { background: linear-gradient(90deg, #007bff, #00c6ff); color:white; padding:40px 0; text-align:center; box-shadow:0 2px 20px rgba(0,0,0,0.2); }
+header h1 { margin-bottom:10px; font-size:36px; text-shadow:1px 1px 4px rgba(0,0,0,0.3);}
+header p { font-size:16px; }
 
 /* Container */
-.container { max-width: 1000px; margin:20px auto; padding:0 15px; }
+.container { max-width: 1100px; margin:30px auto; padding:0 15px; }
 
 /* Tabs */
-.tabs { display:flex; justify-content:center; margin-bottom:25px; }
-.tab { padding:12px 25px; cursor:pointer; border-radius:25px 25px 0 0; background:#e0e0e0; margin:0 5px; transition:0.3s;}
+.tabs { display:flex; justify-content:center; margin-bottom:30px; }
+.tab { padding:15px 30px; cursor:pointer; border-radius:25px 25px 0 0; background:#e0e0e0; margin:0 5px; transition:0.3s; font-weight:500; }
 .tab.active { background:#007bff; color:white; font-weight:bold; }
 
 /* Cards */
-.card { background:white; border-radius:10px; padding:20px; margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
-.card h2 { margin-bottom:15px; color:#007bff; }
+.card { background:white; border-radius:15px; padding:30px; margin-bottom:30px; box-shadow:0 8px 25px rgba(0,0,0,0.15); transition:0.4s;}
+.card:hover { transform: translateY(-5px); }
 
 /* Test Cards Grid */
-.test-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px; }
-.test-card { background:#fff; padding:15px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.08); transition:0.3s; }
-.test-card:hover { transform: translateY(-5px); box-shadow:0 6px 15px rgba(0,0,0,0.15); }
-.test-card h3 { margin-bottom:8px; color:#007bff; }
+.test-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:25px; }
+.test-card { background:#fff; padding:20px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,0.08); transition:0.4s; text-align:center; cursor:pointer; position:relative; overflow:hidden; }
+.test-card img { width:60px; margin-bottom:15px; transition:0.3s; }
+.test-card:hover img { transform: scale(1.2) rotate(-10deg); }
+.test-card h3 { margin-bottom:10px; color:#007bff; }
 .test-card p { font-weight:bold; color:#555; }
 
+/* Modal */
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); justify-content:center; align-items:center; z-index:1000; }
+.modal-content { background:#fff; padding:30px; border-radius:15px; max-width:500px; width:90%; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+.modal-close { position:absolute; top:15px; right:15px; font-size:20px; cursor:pointer; color:#555; }
+
 /* Form */
-form input, form select { width:100%; padding:10px; margin-bottom:12px; border-radius:6px; border:1px solid #ccc; outline:none; transition:0.3s; }
-form input:focus, form select:focus { border-color:#007bff; box-shadow:0 0 5px rgba(0,123,255,0.3); }
-button { padding:12px 25px; border:none; border-radius:6px; background:#007bff; color:white; cursor:pointer; font-weight:bold; transition:0.3s; }
+form input, form select { width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #ccc; outline:none; transition:0.3s; font-size:16px; }
+form input:focus, form select:focus { border-color:#007bff; box-shadow:0 0 8px rgba(0,123,255,0.3); }
+button { padding:12px 25px; border:none; border-radius:8px; background:#007bff; color:white; cursor:pointer; font-weight:bold; transition:0.3s; font-size:16px; }
 button:hover { background:#0056b3; }
 
 /* Booking Success */
-.success { background:#d4edda; color:#155724; padding:12px; margin-bottom:15px; border-radius:6px; text-align:center; display:none; }
+.success { background:#d4edda; color:#155724; padding:12px; margin-bottom:15px; border-radius:8px; text-align:center; display:none; }
 
 /* Admin */
 #adminSide input { margin-bottom:15px; }
@@ -51,15 +59,26 @@ button:hover { background:#0056b3; }
 #logoutBtn { margin-top:15px; background:#dc3545; }
 #logoutBtn:hover { background:#b02a37; }
 
+/* Analytics Cards */
+.analytics { display:flex; gap:20px; margin-bottom:20px; flex-wrap:wrap; }
+.analytics .card { flex:1; min-width:150px; text-align:center; background:#007bff; color:white; box-shadow:0 6px 20px rgba(0,0,0,0.2); padding:20px; border-radius:12px; transition:0.3s;}
+.analytics .card:hover { transform: translateY(-5px); background:#0056b3; }
+.analytics .card h3 { font-size:28px; margin-bottom:5px; }
+.analytics .card p { font-size:14px; }
+
+/* PDF button */
+#downloadPdfBtn { background:#28a745; margin-top:10px; }
+#downloadPdfBtn:hover { background:#1e7e34; }
+
 /* Responsive */
-@media(max-width:600px){ .test-grid { grid-template-columns: 1fr; } }
+@media(max-width:600px){ .test-grid { grid-template-columns: 1fr; } .analytics{flex-direction:column;} }
 </style>
 </head>
 <body>
 
 <header>
     <h1>Mandla Path Lab Center</h1>
-    <p>Mobile / WhatsApp: 9754386505 | District: Mandla</p>
+    <p>Mobile/WhatsApp: 9754386505 | Email: rjhariya42@gmail.com | District: Mandla</p>
 </header>
 
 <div class="container">
@@ -73,31 +92,28 @@ button:hover { background:#0056b3; }
         <div class="card">
             <h2>Available Tests</h2>
             <div class="test-grid">
-                <div class="test-card"><h3>CBC</h3><p>₹300</p></div>
-                <div class="test-card"><h3>Blood Sugar</h3><p>₹150</p></div>
-                <div class="test-card"><h3>KFT</h3><p>₹400</p></div>
-                <div class="test-card"><h3>LFT</h3><p>₹400</p></div>
-                <div class="test-card"><h3>Thyroid Profile</h3><p>₹350</p></div>
+                <div class="test-card" onclick="openBookingModal('CBC')"><img src="https://img.icons8.com/color/96/blood-test.png" alt="CBC"><h3>CBC</h3><p>₹300</p></div>
+                <div class="test-card" onclick="openBookingModal('Blood Sugar')"><img src="https://img.icons8.com/color/96/blood.png" alt="Blood Sugar"><h3>Blood Sugar</h3><p>₹150</p></div>
+                <div class="test-card" onclick="openBookingModal('KFT')"><img src="https://img.icons8.com/color/96/test-tube.png" alt="KFT"><h3>KFT</h3><p>₹400</p></div>
+                <div class="test-card" onclick="openBookingModal('LFT')"><img src="https://img.icons8.com/color/96/liver.png" alt="LFT"><h3>LFT</h3><p>₹400</p></div>
+                <div class="test-card" onclick="openBookingModal('Thyroid')"><img src="https://img.icons8.com/color/96/thyroid.png" alt="Thyroid"><h3>Thyroid Profile</h3><p>₹350</p></div>
             </div>
         </div>
+    </div>
 
-        <div class="card">
-            <h2>Book a Test</h2>
+    <!-- Booking Modal -->
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeBookingModal()">&times;</span>
+            <h2>Book Test: <span id="selectedTest"></span></h2>
             <div class="success" id="bookingSuccess">Booking Confirmed!</div>
             <form id="bookingForm">
                 <input type="text" id="name" placeholder="Patient Name" required>
                 <input type="text" id="mobile" placeholder="Mobile / WhatsApp" value="9754386505" required>
-                <select id="testSelect" required>
-                    <option value="">Select Test</option>
-                    <option value="CBC">Complete Blood Count (CBC)</option>
-                    <option value="Blood Sugar">Blood Sugar</option>
-                    <option value="KFT">Kidney Function Test (KFT)</option>
-                    <option value="LFT">Liver Function Test (LFT)</option>
-                    <option value="Thyroid">Thyroid Profile</option>
-                </select>
                 <input type="date" id="date" required>
                 <button type="submit">Book Now</button>
             </form>
+            <button id="downloadPdfBtn" style="display:none;">Download Report PDF</button>
         </div>
     </div>
 
@@ -113,6 +129,14 @@ button:hover { background:#0056b3; }
 
         <div class="card hidden" id="adminDashboard">
             <h2>Booking Dashboard</h2>
+            <div class="analytics">
+                <div class="card">Total Bookings <h3 id="totalBookings">0</h3></div>
+                <div class="card">CBC <h3 id="cbcCount">0</h3></div>
+                <div class="card">Blood Sugar <h3 id="bsCount">0</h3></div>
+                <div class="card">KFT <h3 id="kftCount">0</h3></div>
+                <div class="card">LFT <h3 id="lftCount">0</h3></div>
+                <div class="card">Thyroid <h3 id="thyroidCount">0</h3></div>
+            </div>
             <table id="bookingTable">
                 <tr>
                     <th>Patient Name</th>
@@ -124,11 +148,10 @@ button:hover { background:#0056b3; }
             <button id="logoutBtn">Logout</button>
         </div>
     </div>
-
 </div>
 
 <script>
-// Tab switching
+// Tabs
 const patientTab = document.getElementById('patientTab');
 const adminTab = document.getElementById('adminTab');
 const patientSide = document.getElementById('patientSide');
@@ -140,7 +163,6 @@ patientTab.onclick = () => {
     patientSide.classList.remove('hidden');
     adminSide.classList.add('hidden');
 }
-
 adminTab.onclick = () => {
     adminTab.classList.add('active');
     patientTab.classList.remove('active');
@@ -148,26 +170,58 @@ adminTab.onclick = () => {
     patientSide.classList.add('hidden');
 }
 
-// Booking storage
-let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+// Booking Modal
+const bookingModal = document.getElementById('bookingModal');
+const selectedTestSpan = document.getElementById('selectedTest');
+let currentTest = "";
 
+function openBookingModal(testName){
+    currentTest = testName;
+    selectedTestSpan.innerText = testName;
+    bookingModal.style.display='flex';
+}
+function closeBookingModal(){
+    bookingModal.style.display='none';
+}
+
+// Bookings storage
+let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
 const bookingForm = document.getElementById('bookingForm');
 const bookingSuccess = document.getElementById('bookingSuccess');
+const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
 bookingForm.addEventListener('submit', function(e){
     e.preventDefault();
     const booking = {
         name: document.getElementById('name').value,
         mobile: document.getElementById('mobile').value,
-        test: document.getElementById('testSelect').value,
+        test: currentTest,
         date: document.getElementById('date').value
     };
     bookings.push(booking);
     localStorage.setItem('bookings', JSON.stringify(bookings));
-    bookingSuccess.style.display = 'block';
+    bookingSuccess.style.display='block';
+    downloadPdfBtn.style.display='block';
     bookingForm.reset();
-    setTimeout(()=> bookingSuccess.style.display = 'none', 3000);
+    updateAdminAnalytics();
+    setTimeout(()=> bookingSuccess.style.display='none',3000);
 });
+
+// PDF
+downloadPdfBtn.onclick = () => {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const lastBooking = bookings[bookings.length-1];
+    doc.setFontSize(18);
+    doc.text("Mandla Path Lab Center",20,20);
+    doc.setFontSize(14);
+    doc.text("Booking Report",20,30);
+    doc.text(`Patient Name: ${lastBooking.name}`,20,45);
+    doc.text(`Mobile: ${lastBooking.mobile}`,20,55);
+    doc.text(`Test: ${lastBooking.test}`,20,65);
+    doc.text(`Date: ${lastBooking.date}`,20,75);
+    doc.save(`${lastBooking.name}_Report.pdf`);
+}
 
 // Admin login
 const adminLoginBtn = document.getElementById('adminLoginBtn');
@@ -180,13 +234,13 @@ const logoutBtn = document.getElementById('logoutBtn');
 adminLoginBtn.onclick = () => {
     const id = document.getElementById('adminId').value;
     const pass = document.getElementById('adminPass').value;
-    if(id === 'admin' && pass === '12345'){
+    if(id==='admin' && pass==='12345'){
         adminLoginDiv.classList.add('hidden');
         adminDashboard.classList.remove('hidden');
         displayBookings();
     } else {
-        adminLoginError.style.display = 'block';
-        setTimeout(()=> adminLoginError.style.display = 'none', 3000);
+        adminLoginError.style.display='block';
+        setTimeout(()=> adminLoginError.style.display='none',3000);
     }
 }
 
@@ -199,18 +253,27 @@ function displayBookings(){
     </tr>`;
     bookings.forEach(b=>{
         const row = bookingTable.insertRow();
-        row.insertCell(0).innerText = b.name;
-        row.insertCell(1).innerText = b.mobile;
-        row.insertCell(2).innerText = b.test;
-        row.insertCell(3).innerText = b.date;
+        row.insertCell(0).innerText=b.name;
+        row.insertCell(1).innerText=b.mobile;
+        row.insertCell(2).innerText=b.test;
+        row.insertCell(3).innerText=b.date;
     });
+    updateAdminAnalytics();
 }
 
 logoutBtn.onclick = ()=>{
     adminDashboard.classList.add('hidden');
     adminLoginDiv.classList.remove('hidden');
 }
-</script>
 
+function updateAdminAnalytics(){
+    document.getElementById('totalBookings').innerText = bookings.length;
+    document.getElementById('cbcCount').innerText = bookings.filter(b=>b.test==='CBC').length;
+    document.getElementById('bsCount').innerText = bookings.filter(b=>b.test==='Blood Sugar').length;
+    document.getElementById('kftCount').innerText = bookings.filter(b=>b.test==='KFT').length;
+    document.getElementById('lftCount').innerText = bookings.filter(b=>b.test==='LFT').length;
+    document.getElementById('thyroidCount').innerText = bookings.filter(b=>b.test==='Thyroid').length;
+}
+</script>
 </body>
 </html>
